@@ -1,0 +1,24 @@
+{
+  "18d1:9450": {
+    "mic": "right_command",
+    "consumer:0x41": "enter",
+    "consumer:0x224": "delete",
+    "consumer:0x42": "scroll_up",
+    "consumer:0x43": "scroll_down",
+    "consumer:0x44": "ctrl+shift+tab",
+    "consumer:0x45": "ctrl+tab",
+    "consumer:0x30": "ctrl+u",
+    "consumer:0x223": "ctrl+end"
+  },
+  "2717:32b8": {
+    "mic": "right_command",
+    "key:0x3e": "none",
+    "key:0x52": "scroll_up",
+    "key:0x51": "scroll_down",
+    "key:0x50": "ctrl+shift+tab",
+    "key:0x4f": "ctrl+tab",
+    "key:0xf1": "delete",
+    "key:0x66": "ctrl+u",
+    "key:0x4a": "ctrl+end"
+  }
+}
