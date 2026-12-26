@@ -21,7 +21,7 @@ enum Action: Equatable {
 struct ConfigError: Error, CustomStringConvertible { let description: String }
 
 private let keyCodes: [String: Int] = {
-    var codes = ["right_command": 54, "right_option": 61, "right_control": 62, "right_shift": 60,
+    var codes = ["right_command": 54, "right_option": 61, "right_control": 62, "right_shift": 60, "fn": 63,
                  "enter": 36, "tab": 48, "space": 49, "delete": 51, "escape": 53, "home": 115, "end": 119,
                  "page_up": 116, "page_down": 121, "left": 123, "right": 124, "down": 125, "up": 126]
     // Positions on a US keyboard, indexed by key code.
@@ -36,6 +36,7 @@ private let modifierCodes = ["cmd": 55, "shift": 56, "alt": 58, "ctrl": 59]
 /// Flags as real hardware sends them, including the left- or right-hand-side bit.
 private let modifierFlags: [Int: UInt64] = [
     55: 0x100008, 54: 0x100010, 56: 0x20002, 60: 0x20004, 58: 0x80020, 61: 0x80040, 59: 0x40001, 62: 0x42000,
+    63: 0x800000,
 ]
 
 /// {"vendor:product": {"button": "ctrl+tab" | "scroll_up" | "scroll_down" | "none" | ["/path/to/program", "argument"]}}
@@ -364,7 +365,10 @@ final class Buttons {
         let remote = remotes.first { $0.id == id }
         remote?.wake()
         if let action = held { perform(action, down: false); held = nil }
-        if on, let action = remote?.config["mic"] { perform(action, down: true); held = action }
+        guard on, let remote else { return }
+        guard let action = remote.config["mic"] else { return log("\(remote.name): button mic (not configured)") }
+        perform(action, down: true)
+        held = action
     }
 
     private func checkCanPost() {
@@ -437,6 +441,7 @@ func buttonsSelfTest(exampleConfig: Data?) {
     precondition(silenceArguments(vendor: 1, product: 2, buttons: ["key:0x3e"]).last ==
         #"{"UserKeyMapping":[{"HIDKeyboardModifierMappingSrc":30064771134,"HIDKeyboardModifierMappingDst":30064771072}]}"#)
     precondition(silenceArguments(vendor: 1, product: 2, buttons: []).last == #"{"UserKeyMapping":[]}"#)
+    precondition(keyEvents(code: 63, modifiers: [], down: true).map(\.flags) == [0x800000])
     let chord = keyEvents(code: 48, modifiers: [59, 56], down: true) + keyEvents(code: 48, modifiers: [59, 56], down: false)
     precondition(chord.map(\.code) == [59, 56, 48, 48, 56, 59], "\(chord)")
     precondition(chord.map(\.flags) == [0x40001, 0x60003, 0x60003, 0x60003, 0x40001, 0], "\(chord)")

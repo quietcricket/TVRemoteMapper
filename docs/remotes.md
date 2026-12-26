@@ -5,7 +5,7 @@ Hardware facts for people and coding agents configuring TVRemoteMapper. See the 
 ## Known to work
 
 - Third-party Chromecast remote, `18d1:9450`
-- Xiaomi RC001, `2717:32b8`
+- Xiaomi Bluetooth Remote 2 (RC001), `2717:32b8`
 
 [ATVVoice](https://github.com/b0o/atvvoice#supported-devices) lists more remotes that work with the same protocol on Linux. They are likely to work here but nobody has tried them. Philips remotes need an extra handshake that TVRemoteMapper does not have yet.
 
@@ -36,9 +36,11 @@ Hardware facts for people and coding agents configuring TVRemoteMapper. See the 
 - The first few presses ever are lost while the fault is being detected. The result is remembered.
 - Reading stops after 30 idle minutes to save the remote's battery, and the next press only wakes it. Pressing Mic also wakes it. The battery cost has not been measured.
 
+**Not every G9N9N has this fault.** [Remote Buddy's guide](https://remote.zfdang.com/device.html) reports that hardware `0x0110` with firmware 26.2 sends normal reports, while `0x0110` with firmware 26.0, firmware 26.7, and the `zhuhai_jieli` `0x011B` version do not. Shops rarely say which one they sell.
+
 **Voice timing.** The first audio frame comes about 0.35 s after AUDIO_START, and AUDIO_STOP about 1 s after the last frame. Taps shorter than about 1.3 s carry no audio but still trigger the `mic` action.
 
-## Xiaomi Bluetooth voice remote RC001, `2717:32b8`
+## Xiaomi Bluetooth Remote 2 (RC001), `2717:32b8`
 
 | | |
 | --- | --- |
@@ -59,11 +61,21 @@ Hardware facts for people and coding agents configuring TVRemoteMapper. See the 
 | Back / Menu | `key:0xf1` / `key:0x65` | reported |
 | Volume Up / Down | `key:0x80` / `key:0x81` | reported |
 
+**Buying.** Check that the back says RC001, because an infrared-only version exists. The 2 Pro (RC003) adds NFC and USB-C charging. It is reported to work the same way and to use the same ID, `2717:32b8`, but nobody has tried it here. Both are sold officially only in China, for about ¥99, or around ¥60 for the 2 Pro on sale. Each hold of the mic button is reported to stop after about 60 seconds.
+
 **Buttons are ordinary keyboard keys** and reach macOS correctly, so nothing is missed and no extra reading is needed. Unconfigured buttons keep their normal key.
 
 **Mic also holds F5.** Without `"key:0x3e": "none"`, holding Mic repeats F5 in the active app.
 
 The descriptor also has three 120-byte vendor reports (IDs 6 to 8, usage page `0xff00`). Their purpose is unknown, and voice does not need them.
+
+## G10S Pro BT, not tried
+
+Everything here is reported by [Remote Buddy](https://remote.zfdang.com/device.html), not tested with TVRemoteMapper.
+
+- Pair it over Bluetooth, where it appears as `G10_REMOTE`, by holding OK + Back. Don't use the USB receiver it comes with.
+- Tap the mic button to start and tap again to stop, instead of holding it.
+- The G10, G10S and G10S Pro have no Bluetooth. Only the G10S Pro BT does.
 
 ## Adding a remote
 
